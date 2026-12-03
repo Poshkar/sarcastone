@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SarcasTone — Speech &amp; Meaning Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page-frame">
+    <!-- Minimal Editorial Masthead -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <a href="/" class="wordmark">SarcasTone</a>
+        <span class="masthead-sep">/</span>
+        <span class="masthead-sub">Speech &amp; Meaning Lab</span>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Sections">
+        <button class="tab-link is-active" data-tab="studio" role="tab" aria-selected="true">Listening Room</button>
+        <button class="tab-link" data-tab="benchmark" role="tab" aria-selected="false">Evaluation</button>
+        <button class="tab-link" data-tab="deliverables" role="tab" aria-selected="false">Manuscript &amp; Slides</button>
+      </nav>
+
+      <div class="masthead-spec mono" id="engineStatus">16 kHz · Text &amp; Prosody</div>
+    </header>
+
+    <!-- TAB 1: LISTENING ROOM -->
+    <main id="tab-studio" class="tab-view is-active">
+      <div class="workbench">
+        <!-- Left Column: Index & Tape Transport -->
+        <aside class="index-col">
+          <div class="section-bar">
+            <span class="section-num mono">01</span>
+            <h2 class="section-heading">Source Audio</h2>
+            <div class="source-tabs" role="tablist" aria-label="Input source">
+              <button class="src-tab is-active" data-mode="samples">Archive</button>
+              <button class="src-tab" data-mode="mic">Mic</button>
+              <button class="src-tab" data-mode="upload">File</button>
+            </div>
+          </div>
+
+          <!-- Archive Samples -->
+          <div id="mode-samples" class="mode-pane is-active">
+            <p class="quiet-note">
+              Listen to how identical or contrasting lines shift meaning with pitch, pacing, and pause structure.
+            </p>
+            <div id="sampleList" class="track-list"></div>
+          </div>
+
+          <!-- Live Mic -->
+          <div id="mode-mic" class="mode-pane">
+            <p class="quiet-note">
+              Record a short spoken phrase (e.g., <em>&ldquo;That&rsquo;s just great&rdquo;</em>) and confirm the wording below.
+            </p>
+            <div class="recorder-box">
+              <div class="recorder-controls">
+                <button id="micToggleBtn" class="rec-btn" type="button">
+                  <span class="rec-dot"></span>
+                  <span id="micBtnLabel">Record</span>
+                </button>
+                <span class="rec-clock mono" id="micTimer">00:00.0</span>
+              </div>
+              <canvas id="micMeterCanvas" width="300" height="36" class="mic-meter"></canvas>
+            </div>
+            <label class="input-caption" for="micTranscript">Spoken words</label>
+            <textarea id="micTranscript" class="paper-input" rows="2" placeholder="Wonderful, another meeting."></textarea>
+            <button id="analyzeMicBtn" class="ink-btn" type="button" disabled>Examine recording</button>
+          </div>
+
+          <!-- Upload WAV -->
+          <div id="mode-upload" class="mode-pane">
+            <p class="quiet-note">
+              Load an uncompressed <code>.wav</code> recording together with its written transcript.
+            </p>
+            <label class="file-drop" id="wavDropzone" for="wavFileInput">
+              <input type="file" id="wavFileInput" accept=".wav,audio/wav" hidden />
+              <span id="uploadFileName">Select a .wav file or drop it here</span>
+            </label>
+            <label class="input-caption" for="uploadTranscript">Transcript</label>
+            <textarea id="uploadTranscript" class="paper-input" rows="2" placeholder="Enter what was spoken…"></textarea>
+            <button id="analyzeUploadBtn" class="ink-btn" type="button" disabled>Examine file</button>
+          </div>
+
+          <!-- Minimalist Desk Transport -->
+          <div class="desk-player">
+            <button id="playPauseBtn" class="desk-play-btn" type="button" title="Play or pause" disabled>
+              <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7 5.5v13l11-6.5-11-6.5z"/>
+              </svg>
+              <svg id="pauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+                <path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z"/>
+              </svg>
+            </button>
+            <div class="desk-scrub-col">
+              <input id="audioScrubber" type="range" min="0" max="1000" value="0" class="hairline-range" disabled />
+              <div class="desk-times mono">
+                <span id="currentTime">0.00s</span>
+                <span id="totalTime">0.00s</span>
+              </div>
+            </div>
+          </div>
+          <audio id="audioPlayer" preload="auto"></audio>
+        </aside>
+
+        <!-- Right Column: Reading & Acoustic Sheet -->
+        <section class="sheet-col">
+          <!-- Verdict Sheet -->
+          <article class="reading-header" id="verdictCard">
+            <div class="reading-meta-row">
+              <div class="stamp-group">
+                <span class="verdict-stamp" id="verdictBadge">Sincere</span>
+                <span class="regime-note" id="regimeBadge">Words and tone align</span>
+              </div>
+              <div class="prob-readout">
+                <span class="prob-label">Likelihood</span>
+                <span class="prob-num mono" id="verdictProb">—</span>
+              </div>
+            </div>
+
+            <blockquote class="spoken-line" id="utteranceQuote">
+              &ldquo;Select a recording on the left to inspect its delivery.&rdquo;
+            </blockquote>
+
+            <div class="reword-bar">
+              <input id="retestTextInput" class="reword-input" type="text" placeholder="Change wording to test the same voice clip…" />
+              <button id="retestBtn" class="subtle-btn" type="button">Re-read</button>
+            </div>
+
+            <p class="linguist-note" id="verdictExplanation">
+              Comparing literal word polarity against vocal pitch, pace, and pause structure.
+            </p>
+          </article>
+
+          <!-- Ink-on-Paper Contour Chart -->
+          <section class="chart-section">
+            <div class="chart-header">
+              <div>
+                <span class="section-num mono">02</span>
+                <h3 class="section-heading inline">Pitch &amp; Amplitude Trace</h3>
+              </div>
+              <div class="trace-legend">
+                <span><i class="dot dot-amp"></i>Envelope</span>
+                <span><i class="dot dot-f0"></i>Pitch F0 (Hz)</span>
+                <span><i class="dot dot-pause"></i>Pause</span>
+                <span><i class="dot dot-stress"></i>Stress</span>
+              </div>
+            </div>
+            <div class="chart-frame">
+              <canvas id="prosodyCanvas" height="205"></canvas>
+            </div>
+          </section>
+
+          <!-- Split Inspection: Words vs Tone & 3-Way Comparison -->
+          <section class="analysis-split">
+            <div class="split-pane">
+              <div class="pane-title-row">
+                <span class="section-num mono">03</span>
+                <h3 class="section-heading inline">Words vs. Tone</h3>
+                <span class="mono quiet-metric" id="mismatchScoreTag">Divergence —</span>
+              </div>
+
+              <div class="balance-rows">
+                <div class="balance-item">
+                  <div class="balance-head">
+                    <span>Word polarity</span>
+                    <span class="mono" id="litValenceVal">0.00</span>
+                  </div>
+                  <div class="axis-track">
+                    <div class="axis-mid"></div>
+                    <div class="axis-bar" id="litValenceBar"></div>
+                  </div>
+                </div>
+
+                <div class="balance-item">
+                  <div class="balance-head">
+                    <span>Vocal tone</span>
+                    <span class="mono" id="vocValenceVal">0.00</span>
+                  </div>
+                  <div class="axis-track">
+                    <div class="axis-mid"></div>
+                    <div class="axis-bar" id="vocValenceBar"></div>
+                  </div>
+                </div>
+
+                <div class="balance-item">
+                  <div class="balance-head">
+                    <span>Channel influence</span>
+                    <span class="mono" id="modalitySplitLabel">Words 50% · Voice 50%</span>
+                  </div>
+                  <div class="ratio-track">
+                    <div class="ratio-words" id="splitTextFill" style="width: 50%"></div>
+                    <div class="ratio-voice" id="splitSpeechFill" style="width: 50%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="word-notes" id="lexicalChips"></div>
+            </div>
+
+            <div class="split-pane">
+              <div class="pane-title-row">
+                <span class="section-num mono">04</span>
+                <h3 class="section-heading inline">By Channel</h3>
+                <span class="quiet-metric">Independent vs. Combined</span>
+              </div>
+
+              <div class="channel-table">
+                <div class="channel-row">
+                  <div class="channel-info">
+                    <span class="channel-name">Words only</span>
+                    <span class="channel-sub">Lexical phrasing &amp; surface polarity</span>
+                  </div>
+                  <div class="channel-bar-col">
+                    <div class="slim-track"><div class="slim-fill" id="barTextOnly"></div></div>
+                  </div>
+                  <span class="channel-val mono" id="valTextOnly">—</span>
+                </div>
+
+                <div class="channel-row">
+                  <div class="channel-info">
+                    <span class="channel-name">Voice only</span>
+                    <span class="channel-sub">Pitch, pace, pauses &amp; vocal tension</span>
+                  </div>
+                  <div class="channel-bar-col">
+                    <div class="slim-track"><div class="slim-fill" id="barSpeechOnly"></div></div>
+                  </div>
+                  <span class="channel-val mono" id="valSpeechOnly">—</span>
+                </div>
+
+                <div class="channel-row is-combined">
+                  <div class="channel-info">
+                    <span class="channel-name">Words + Voice</span>
+                    <span class="channel-sub">Joint reading with mismatch signal</span>
+                  </div>
+                  <div class="channel-bar-col">
+                    <div class="slim-track"><div class="slim-fill" id="barMultimodal"></div></div>
+                  </div>
+                  <span class="channel-val mono" id="valMultimodal">—</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Hairline Acoustic Specification Ledger -->
+          <section class="spec-ledger" aria-label="Acoustic measurements">
+            <div class="spec-cell">
+              <span class="spec-k">Mean Pitch</span>
+              <span class="spec-v mono" id="mF0Mean">—</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-k">Pitch Spread</span>
+              <span class="spec-v mono" id="mF0Range">—</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-k">Speaking Pace</span>
+              <span class="spec-v mono" id="mRate">—</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-k">Pause Share</span>
+              <span class="spec-v mono" id="mPauses">—</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-k">Vocal Jitter</span>
+              <span class="spec-v mono" id="mJitter">—</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-k">Spectral Slope</span>
+              <span class="spec-v mono" id="mTilt">—</span>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: EVALUATION -->
+    <main id="tab-benchmark" class="tab-view">
+      <div class="eval-page">
+        <div class="eval-intro">
+          <span class="section-num mono">Research Question</span>
+          <p class="eval-question">
+            &ldquo;How effectively can the combination of textual information and speech prosody improve sarcasm detection when the speaker&rsquo;s tone contradicts the literal meaning of the spoken words?&rdquo;
+          </p>
+          <p class="quiet-note" id="evalProtocolMeta">
+            5-Fold StratifiedGroupKFold cross-validation (no shared utterance phrasing between training and test folds).
+          </p>
+        </div>
+
+        <section class="eval-block">
+          <div class="pane-title-row">
+            <span class="section-num mono">Table I</span>
+            <h2 class="section-heading inline">Unseen-Utterance Performance</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="editorial-table" id="benchmarkTable">
+              <thead>
+                <tr>
+                  <th>Approach</th>
+                  <th>Accuracy</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>ROC-AUC</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="eval-two-col">
+          <div class="eval-block">
+            <div class="pane-title-row">
+              <span class="section-num mono">Table II</span>
+              <h3 class="section-heading inline">Accuracy by Utterance Type</h3>
+            </div>
+            <div id="quadrantChart" class="quad-list"></div>
+          </div>
+
+          <div class="eval-block">
+            <div class="pane-title-row">
+              <span class="section-num mono">Confusion</span>
+              <h3 class="section-heading inline">Classification Counts (N = 240)</h3>
+            </div>
+            <div id="confusionGrid" class="cm-stack"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: MANUSCRIPT & SLIDES -->
+    <main id="tab-deliverables" class="tab-view">
+      <div class="manuscript-page">
+        <section class="project-dossier">
+          <span class="section-num mono">Project Dossier</span>
+          <h2 class="dossier-title">SarcasTone: Multimodal Sarcasm Detection Using Text and Speech Prosody</h2>
+          <p class="dossier-desc">
+            A comparative study of text-only, speech-only, and joint multimodal models evaluated on spoken utterances where vocal delivery reinforces or contradicts literal wording.
+          </p>
+          <dl class="dossier-meta">
+            <div>
+              <dt>Instructor</dt>
+              <dd>Dr. Saurabh Kumar Srivastava</dd>
+            </div>
+            <div>
+              <dt>Office</dt>
+              <dd>M-245</dd>
+            </div>
+            <div>
+              <dt>Contact</dt>
+              <dd><a href="mailto:saurabh.srivastava@bennett.edu.in">saurabh.srivastava@bennett.edu.in</a></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="deliverable-list" id="deliverablesGrid"></section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

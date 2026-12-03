@@ -1,0 +1,74 @@
+[
+  {
+    "uid": "sample_01_thats_just_great_sarcastic",
+    "text": "That's just great.",
+    "label": 1,
+    "quadrant": "sarcastic_mismatch",
+    "delivery_style": "deadpan_tense",
+    "speaker_pitch_hz": 124.0,
+    "duration_sec": 1.43,
+    "wav_path": "/api/samples/sample_01_thats_just_great_sarcastic.wav",
+    "split": "showcase",
+    "notes": "Flat pitch and tense pause over positive words."
+  },
+  {
+    "uid": "sample_02_thats_just_great_sincere",
+    "text": "That's just great.",
+    "label": 0,
+    "quadrant": "sincere_positive",
+    "delivery_style": "warm_upbeat",
+    "speaker_pitch_hz": 174.0,
+    "duration_sec": 1.1,
+    "wav_path": "/api/samples/sample_02_thats_just_great_sincere.wav",
+    "split": "showcase",
+    "notes": "Lifted, warm inflection on the same phrase."
+  },
+  {
+    "uid": "sample_03_wonderful_meeting_sarcastic",
+    "text": "Wonderful, another meeting.",
+    "label": 1,
+    "quadrant": "sarcastic_mismatch",
+    "delivery_style": "deadpan_tense",
+    "speaker_pitch_hz": 132.0,
+    "duration_sec": 1.88,
+    "wav_path": "/api/samples/sample_03_wonderful_meeting_sarcastic.wav",
+    "split": "showcase",
+    "notes": "Tired, clipped delivery contradicting 'wonderful'."
+  },
+  {
+    "uid": "sample_04_wonderful_milestone_sincere",
+    "text": "Wonderful, we finished ahead of schedule.",
+    "label": 0,
+    "quadrant": "sincere_positive",
+    "delivery_style": "warm_upbeat",
+    "speaker_pitch_hz": 188.0,
+    "duration_sec": 2.43,
+    "wav_path": "/api/samples/sample_04_wonderful_milestone_sincere.wav",
+    "split": "showcase",
+    "notes": "Bright, unhurried praise matching the words."
+  },
+  {
+    "uid": "sample_05_traffic_complaint_sincere",
+    "text": "This traffic is completely unbearable today.",
+    "label": 0,
+    "quadrant": "sincere_negative",
+    "delivery_style": "frustrated_sincere",
+    "speaker_pitch_hz": 138.0,
+    "duration_sec": 3.07,
+    "wav_path": "/api/samples/sample_05_traffic_complaint_sincere.wav",
+    "split": "showcase",
+    "notes": "Frustrated delivery matching a genuine complaint."
+  },
+  {
+    "uid": "sample_06_sleeping_hours_hyperbolic",
+    "text": "Sure, because sleeping three hours is totally healthy.",
+    "label": 1,
+    "quadrant": "sarcastic_hyperbolic",
+    "delivery_style": "ironic_drawl",
+    "speaker_pitch_hz": 162.0,
+    "duration_sec": 3.64,
+    "wav_path": "/api/samples/sample_06_sleeping_hours_hyperbolic.wav",
+    "split": "showcase",
+    "notes": "Slow drawl with an ironic pitch rise and fall."
+  }
+]

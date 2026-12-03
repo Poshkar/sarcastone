@@ -1,0 +1,129 @@
+{
+  "dataset": {
+    "total_utterances": 240,
+    "sarcastic_count": 120,
+    "sincere_count": 120,
+    "cv_scheme": "5-Fold StratifiedGroupKFold (grouped by utterance text)"
+  },
+  "models": {
+    "text_only": {
+      "accuracy": 0.75,
+      "precision": 0.7419,
+      "recall": 0.7667,
+      "f1": 0.7541,
+      "roc_auc": 0.8565,
+      "confusion_matrix": [
+        [
+          88,
+          32
+        ],
+        [
+          28,
+          92
+        ]
+      ]
+    },
+    "speech_only": {
+      "accuracy": 0.8417,
+      "precision": 0.8361,
+      "recall": 0.85,
+      "f1": 0.843,
+      "roc_auc": 0.9324,
+      "confusion_matrix": [
+        [
+          100,
+          20
+        ],
+        [
+          18,
+          102
+        ]
+      ]
+    },
+    "multimodal": {
+      "accuracy": 0.9792,
+      "precision": 0.9915,
+      "recall": 0.9667,
+      "f1": 0.9789,
+      "roc_auc": 0.9994,
+      "confusion_matrix": [
+        [
+          119,
+          1
+        ],
+        [
+          4,
+          116
+        ]
+      ]
+    }
+  },
+  "quadrant_accuracy": {
+    "sarcastic_mismatch": {
+      "count": 60,
+      "text_only_acc": 0.7,
+      "speech_only_acc": 0.7667,
+      "multimodal_acc": 1.0
+    },
+    "sincere_positive": {
+      "count": 60,
+      "text_only_acc": 0.5,
+      "speech_only_acc": 1.0,
+      "multimodal_acc": 1.0
+    },
+    "sincere_negative": {
+      "count": 60,
+      "text_only_acc": 0.9667,
+      "speech_only_acc": 0.6667,
+      "multimodal_acc": 0.9833
+    },
+    "sarcastic_hyperbolic": {
+      "count": 60,
+      "text_only_acc": 0.8333,
+      "speech_only_acc": 0.9333,
+      "multimodal_acc": 0.9333
+    }
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "n_train": 192,
+      "n_test": 48,
+      "text_f1": 0.7273,
+      "speech_f1": 0.8627,
+      "multimodal_f1": 0.9091
+    },
+    {
+      "fold": 2,
+      "n_train": 192,
+      "n_test": 48,
+      "text_f1": 0.6667,
+      "speech_f1": 0.7907,
+      "multimodal_f1": 1.0
+    },
+    {
+      "fold": 3,
+      "n_train": 192,
+      "n_test": 48,
+      "text_f1": 0.8,
+      "speech_f1": 0.8627,
+      "multimodal_f1": 0.9796
+    },
+    {
+      "fold": 4,
+      "n_train": 190,
+      "n_test": 50,
+      "text_f1": 0.8148,
+      "speech_f1": 0.8,
+      "multimodal_f1": 1.0
+    },
+    {
+      "fold": 5,
+      "n_train": 194,
+      "n_test": 46,
+      "text_f1": 0.7407,
+      "speech_f1": 0.9048,
+      "multimodal_f1": 1.0
+    }
+  ]
+}
